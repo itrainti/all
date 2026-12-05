@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="eezybotarm_mk1">
+  <option integrator="implicitfast" />
+  <compiler angle="radian" />
+  <worldbody>
+    <geom size="0.06 0.0075" pos="0 0 -0.0075" type="cylinder" rgba="0.4 0.4 0.45 1" />
+    <body name="link_column">
+      <inertial pos="0 0 0.0305" mass="0.2" diaginertia="0.0001 0.0001 5e-05" />
+      <joint name="joint_base" range="-0.5236 0.5236" actuatorfrcrange="-5 5" armature="0.02" />
+      <geom size="0.022 0.0305" pos="0 0 0.0305" type="cylinder" rgba="0.4 0.4 0.45 1" />
+      <body name="link_upper" pos="0 0 0.061">
+        <inertial pos="0.04 0 0" quat="0.5 0.5 0.5 0.5" mass="0.15" diaginertia="9e-05 9e-05 2e-05" />
+        <joint name="joint_shoulder" range="0.6807 2.0944" actuatorfrcrange="-5 5" axis="0 -1 0" armature="0.02" />
+        <geom size="0.04 0.01 0.015" pos="0.04 0 0" type="box" rgba="0.9 0.5 0.1 1" />
+        <body name="link_fore" pos="0.08 0 0">
+          <inertial pos="0.04 0 0" quat="0.5 0.5 0.5 0.5" mass="0.12" diaginertia="8e-05 8e-05 2e-05" />
+          <joint name="joint_elbow" range="-2.6529 -0.7156" actuatorfrcrange="-5 5" axis="0 -1 0" armature="0.02" />
+          <geom size="0.04 0.009 0.0125" pos="0.04 0 0" type="box" rgba="0.9 0.5 0.1 1" />
+          <body name="link_ee" pos="0.08 0 0">
+            <inertial pos="0.03325 0 0" quat="0.5 0.5 0.5 0.5" mass="0.06" diaginertia="2.68688e-05 2.68688e-05 5.1e-06" />
+            <joint name="joint_wrist" range="0 0.6981" actuatorfrcrange="-5 5" axis="0 -1 0" armature="0.02" />
+            <geom size="0.0285 0.006 0.006" pos="0.0285 0 0" type="box" rgba="0.4 0.4 0.45 1" />
+            <site name="ee_site" pos="0.057 0 0" size="0.008" rgba="1 0 0 1" />
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <tendon>
+    <fixed name="parallel">
+      <joint joint="joint_shoulder" coef="1" />
+      <joint joint="joint_elbow" coef="1" />
+      <joint joint="joint_wrist" coef="1" />
+    </fixed>
+  </tendon>
+  <equality>
+    <tendon name="parallel_eq" tendon1="parallel" polycoef="0 0 0 0 0" />
+  </equality>
+  <actuator>
+    <position name="act_joint_base" joint="joint_base" kp="150.0" kv="8.0" ctrlrange="-0.5236 0.5236" ctrllimited="true" />
+    <position name="act_joint_shoulder" joint="joint_shoulder" kp="150.0" kv="8.0" ctrlrange="0.6807 2.0944" ctrllimited="true" />
+    <position name="act_joint_elbow" joint="joint_elbow" kp="150.0" kv="8.0" ctrlrange="-2.6529 -0.7156" ctrllimited="true" />
+  </actuator>
+</mujoco>

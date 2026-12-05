@@ -1,0 +1,23 @@
+# Robot Arm Project — Python 依赖
+# ==================================
+# 安装方式:
+#   conda create -n robot python=3.11
+#   conda activate robot
+#   pip install -r requirements.txt
+#
+# 注意: torch 会根据你的 CUDA 版本自动选择合适的版本。
+# 如果遇到 CUDA 问题，去 https://pytorch.org 手动安装对应的版本。
+
+# ---- 阶段1: 视觉模块 ----
+opencv-python>=4.8.0
+ultralytics>=8.0.0        # YOLOv8 (自动安装 torch + torchvision)
+
+# ---- 阶段2: Agent 模块 ----
+zhipuai>=2.0.0            # 智谱 AI SDK (GLM-4V-Flash)
+
+# ---- 阶段3: 硬件控制 (暂不需要，到时候再装) ----
+# pyserial>=3.5            # 串口通信（阶段3启用）
+# esptool>=4.0             # ESP32 刷固件（阶段3启用）
+
+# ---- 通用工具 ----
+numpy>=1.24.0

@@ -1,0 +1,12 @@
+螺钉	数目		螺母	数目
+M3*16	1		M3	6普通+2自锁也可普通 ok
+M3*10	2		M4	8自锁普通都行 ok
+M3*12	5			ok
+M4*16	2			ok
+M4*18	2			ok
+M4*22	2			ok
+M4*40	1（螺柱也行）		ok	
+M4*14	2（紧定螺钉）		ok	
+M4*9	2（紧定螺钉）		8/10	
+M4*25	1（紧定螺钉）		ok	
+https://detail.tmall.com/item.htm?id=43501918220&spm=a1z09.2.0.0.58fe2e8d0H90eR&_u=sjp1dco412f				

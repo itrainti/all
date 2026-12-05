@@ -1,0 +1,29 @@
+class Vision:
+
+	# 初始化视觉系统(懒加载模型和摄像头)
+	def __init__(self)
+
+	# 加载YOLO模型
+	@property
+	def get_model(self) -> object
+
+	# 加载摄像头
+	@property
+	def get_camera(self) -> cv2.VideoCapture
+
+	# 获取一帧画面(BGR),失败返回None
+	@property
+	def capture_frame(self) -> np.ndarray | None
+
+	# 画面检测与物体识别,返回物体列表
+	def detect_object(self, frame: np.ndarray) -> list[dict]
+
+	# 可视化:在画面绘制检测框和标签
+	def draw_detection(self, frame: np.ndarray, objects: list[dict]) -> np.ndarray
+
+	# 颜色辅助识别
+	def detect_by_color(self, frame: np.ndarray, color_name: str) -> tuple[int, int] | None
+
+	# 关闭摄像头
+	@property
+	def release_camera(self) -> None

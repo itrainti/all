@@ -1,0 +1,23 @@
+# i2c、PCA9685初始化(50Hz)
+def set_up() -> pca
+
+# 设置舵机角度并执行(限位/通道校验)
+def set_servo(channel: int, angle: int) -> dict
+
+# 启动热点(AP, 默认192.168.4.1)
+def start_ap() -> ip
+
+# HTTP 路由(热点模式)
+@app.get("/")          # 在线 + 当前角度
+@app.get("/status")    # 查所有舵机角度
+@app.post("/servo")    # {"servo":0,"angle":90} 单舵机
+@app.post("/joints")   # {"joints":[90,45,120,30]} 多舵机
+@app.post("/home")     # 全部回中位90
+
+class PCA9685:
+    # 复位
+    def reset()
+    # 设置PWM频率
+    def freq(freq)
+    # 角度->PWM计数值,写寄存器
+    def servo_angle(channel, angle)

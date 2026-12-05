@@ -1,0 +1,26 @@
+# 通道号转关节名(反向查表)
+def channel_to_name(channel: int) -> str
+
+# 检查ESP32热点连接(HTTP 192.168.4.1:8080)
+def check_connect() -> bool
+
+# 连接ESP32热点(命名沿用open_serial,底层是WiFi)
+def open_serial() -> object
+
+# 断开连接
+def close_serial() -> None
+
+# 发送指令并接收应答(HTTP: /servo /joints /status)
+def send_command(command: dict, timeout: float = 2.0) -> dict | None
+
+# 移动关节(梯形平滑,通过WiFi下发)
+def move_joints(angles: dict, speed: int = 30) -> bool
+
+# 梯形平滑:渐进逼近目标角度
+def ramp_to_angle(channel: int, target: int, speed: int) -> bool
+
+# 查询当前状态及实际角度
+def get_status() -> dict
+
+# 回到零位(0度)
+def home() -> bool

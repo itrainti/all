@@ -1,0 +1,161 @@
+<?xml version="1.0"?>
+<!--
+  EEZYbotARM MK1 URDF  (由 easyEEZYbotARM 的 kinematic_model.py 参数生成)
+  ============================================================
+  坐标系：原点在底座中心；+x = 正前方(夹爪朝向)；+z = 向上。
+  单位  ：米(m)。参数源为毫米，已 /1000。MuJoCo 用米。
+  关节  ：0=base(绕z) 1=shoulder(绕-y) 2=elbow(绕-y) 3=wrist(平行四边形补偿,绕-y)
+  说明  ：MK1 肘部是"平行四边形连杆"，UDf 无法表达闭环，故用第4个 wrist 关节
+          表示它，其值恒等于 -(q2+q3)，用于把末端夹爪保持水平。
+          FK 对拍时由脚本按 q4=-(q2+q3) 驱动即可与 easyEEZYbotARM 完全一致。
+  限位  ：q1∈[-30,30]°, q2∈[39,120]°, q3∈[-152,-41]°(实际随q2变), q4=-(q2+q3)
+-->
+<robot name="eezybotarm_mk1">
+
+  <!-- ========== 底座 ========== -->
+  <!-- ⚠️ 底盘的 z 是 -0.0075 不是 +0.0075（2026-09-15 修）。
+       写成 +0.0075 时盘占 z∈[0,15mm]，而立柱占 z∈[0,61mm]——立柱整个套在盘里面，
+       两块几何体永久重叠，恒定 4 个接触点把 base 转轴摁死：给 26.57° 的目标，
+       16 秒仿真时间只转到 13.5°。底座几乎转不动，view_arm.py 走到第二个路点
+       （带 base 旋转）就永远等不到位。挪到 -0.0075 后盘占 z∈[-15mm,0]，
+       正好坐在立柱下表面，零穿透；臂往下够到 z≈0 仍会撞底盘，真机行为不变。 -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 -0.0075" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.06" length="0.015"/></geometry>
+      <material name="gray"><color rgba="0.4 0.4 0.45 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.0075" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.06" length="0.015"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 -0.0075"/><mass value="0.3"/>
+      <inertia ixx="0.0003" iyy="0.0003" izz="0.0005" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- q1: base 旋转，绕 z 轴 -->
+  <joint name="joint_base" type="revolute">
+    <parent link="base_link"/>
+    <child link="link_column"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.5236" upper="0.5236" effort="5" velocity="5"/>
+  </joint>
+
+  <!-- ========== 立柱(底座到肩关节，高 L1=0.061) ========== -->
+  <link name="link_column">
+    <visual>
+      <origin xyz="0 0 0.0305" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.022" length="0.061"/></geometry>
+      <material name="gray"><color rgba="0.4 0.4 0.45 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.0305" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.022" length="0.061"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.0305"/><mass value="0.2"/>
+      <inertia ixx="0.0001" iyy="0.0001" izz="0.00005" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- q2: shoulder，绕 -y 轴；q2 增大则大臂抬起 -->
+  <joint name="joint_shoulder" type="revolute">
+    <parent link="link_column"/>
+    <child link="link_upper"/>
+    <origin xyz="0 0 0.061" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0.6807" upper="2.0944" effort="5" velocity="5"/>
+  </joint>
+
+  <!-- ========== 大臂(上臂，长 L2=0.080) ========== -->
+  <link name="link_upper">
+    <visual>
+      <origin xyz="0.040 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.080 0.020 0.030"/></geometry>
+      <material name="orange"><color rgba="0.9 0.5 0.1 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0.040 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.080 0.020 0.030"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.040 0 0"/><mass value="0.15"/>
+      <inertia ixx="0.00002" iyy="0.00009" izz="0.00009" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- q3: elbow，绕 -y 轴 -->
+  <joint name="joint_elbow" type="revolute">
+    <parent link="link_upper"/>
+    <child link="link_fore"/>
+    <origin xyz="0.080 0 0" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-2.6529" upper="-0.7156" effort="5" velocity="5"/>
+  </joint>
+
+  <!-- ========== 小臂(前臂，长 L3=0.080) ========== -->
+  <link name="link_fore">
+    <visual>
+      <origin xyz="0.040 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.080 0.018 0.025"/></geometry>
+      <material name="orange"><color rgba="0.9 0.5 0.1 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0.040 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.080 0.018 0.025"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.040 0 0"/><mass value="0.12"/>
+      <inertia ixx="0.00002" iyy="0.00008" izz="0.00008" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- q4: wrist(平行四边形补偿)，绕 -y 轴；值 = -(q2+q3)，使末端保持水平 -->
+  <joint name="joint_wrist" type="revolute">
+    <parent link="link_fore"/>
+    <child link="link_ee"/>
+    <origin xyz="0.080 0 0" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0.0" upper="0.6981" effort="5" velocity="5"/>
+  </joint>
+
+  <!-- ========== 夹爪支架(水平，长 L4=0.057 到末端点) ========== -->
+  <link name="link_ee">
+    <visual>
+      <origin xyz="0.0285 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.057 0.012 0.012"/></geometry>
+      <material name="gray"><color rgba="0.4 0.4 0.45 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0.0285 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.057 0.012 0.012"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0285 0 0"/><mass value="0.05"/>
+      <inertia ixx="0.000005" iyy="0.00002" izz="0.00002" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- 固定关节：从夹爪支架到末端点(EE)，沿 +x 偏移 L4 -->
+  <joint name="joint_ee" type="fixed">
+    <parent link="link_ee"/>
+    <child link="link_tip"/>
+    <origin xyz="0.057 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- 末端点(夹爪指尖)，FK 对拍用的参考点 -->
+  <link name="link_tip">
+    <visual>
+      <origin xyz="0 0 0"/><geometry><sphere radius="0.008"/></geometry>
+      <material name="red"><color rgba="0.9 0.1 0.1 1"/></material>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0"/><mass value="0.01"/>
+      <inertia ixx="0.0000001" iyy="0.0000001" izz="0.0000001" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+</robot>

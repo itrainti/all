@@ -1,0 +1,52 @@
+# 机械臂移动(Agent工具,真机:IK逆解坐标->move_joints驱动)
+@function_tool
+def move_to(x, y, z, description)
+
+# 夹爪闭合(Agent工具,真机:gripper->0)
+@function_tool
+def grasp(description)
+
+# 夹爪释放(Agent工具,真机:gripper->90)
+@function_tool
+def release(description)
+
+# 语音播报(Agent工具:edge-tts 把结论说出来)
+@function_tool
+def speak(text)
+
+class RobotAgent:
+
+	# 初始化Agent(注入视觉系统)
+	def __init__(self, vision: Vision = None)
+
+	# 检查网络连接(连ESP32热点)
+	@property
+	def check_connect(self)
+
+	# 连接ESP32热点
+	@property
+	def open_serial(self)
+
+	# 惰性加载OpenAI客户端
+	def get_client(self) -> AsyncOpenAI
+
+	# 惰性加载SDK Agent(已修复:重复调用不再返回None)
+	def get_agent(self) -> Agent
+
+	# 重新拍照识别画面(Agent工具)
+	def look(self) -> str
+
+	# 图片编码为base64
+	def frame_to_data_url(self, frame) -> str
+
+	# 构建输入SDK图片的初始信息
+	def build_message(self, frame, objects, instruction) -> list
+
+	# 执行完整Agent循环,返回最终结果
+	def run(self, frame, objects, instruction: str, verbose: bool = True) -> str
+
+	# 语音闭环:听一句->执行->语音回报
+	def run_voice(self, duration: float = 5.0) -> str
+
+	# 创建新的Agent实例
+	def create_agent(self, vision: Vision = None) -> "RobotAgent"
